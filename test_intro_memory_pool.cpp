@@ -117,15 +117,15 @@ int main() {
     std::cout << "\nSummary: " << passed << "/" << total << " tests passed\n";
 
     std::cout << "Memory Pool Statistics\n";
-    std::cout << "  allocate() calls:" << pool.getAllocationCount() << "\n";
-    std::cout << "  deallocate() calls:" << pool.getDeallocationCount() << "\n";
-    std::cout << "  New system allocations:" << pool.getSystemAllocationCount() << "\n";
-    std::cout << "  Reused pool blocks: " << pool.getReusedAllocationCount() << "\n";
+    std::cout << "allocate() calls:" << pool.getAllocationCount() << "\n";
+    std::cout << "deallocate() calls:" << pool.getDeallocationCount() << "\n";
+    std::cout << "New system allocations:" << pool.getSystemAllocationCount() << "\n";
+    std::cout << "Reused pool blocks: " << pool.getReusedAllocationCount() << "\n";
 
     if (pool.getAllocationCount() > 0) {
         double reuse_rate = (100.0 * static_cast<double>(pool.getReusedAllocationCount())) /
                             static_cast<double>(pool.getAllocationCount());
-        std::cout << "  Reuse rate:            " << reuse_rate << "%\n";
+        std::cout << "Reuse rate:" << reuse_rate << "%\n";
     }
 
     return (passed == total) ? 0 : 1;
