@@ -9,7 +9,11 @@
 class MemoryPool {
 public:
     explicit MemoryPool(size_t initial_size = 1024)
-        : default_block_size(align_size(initial_size)) {}
+                : default_block_size(align_size(initial_size)),
+                    allocation_count(0),
+                    deallocation_count(0),
+                    system_allocation_count(0),
+                    reused_allocation_count(0) {}
 
     // Frees all blocks ever created by this pool.
     ~MemoryPool() {
@@ -40,6 +44,8 @@ public:
             return nullptr;
         }
 
+        allocation_count++;
+
         size_t block_size = aligned;
         if (default_block_size > block_size) {
             block_size = default_block_size;
@@ -50,6 +56,7 @@ public:
             void* reused = list.back();
             list.pop_back();
             live_allocations[reused] = block_size;
+            reused_allocation_count++;
             return reused;
         }
 
@@ -57,6 +64,7 @@ public:
         void* block = ::operator new(block_size);
         all_blocks.push_back(block);
         live_allocations[block] = block_size;
+        system_allocation_count++;
         return block;
     }
 
@@ -74,6 +82,30 @@ public:
         size_t block_size = it->second;
         live_allocations.erase(it);
         free_blocks[block_size].push_back(ptr);
+        deallocation_count++;
+    }
+
+    size_t getAllocationCount() const {
+        return allocation_count;
+    }
+
+    size_t getDeallocationCount() const {
+        return deallocation_count;
+    }
+
+    size_t getSystemAllocationCount() const {
+        return system_allocation_count;
+    }
+
+    size_t getReusedAllocationCount() const {
+        return reused_allocation_count;
+    }
+
+    void resetStatistics() {
+        allocation_count = 0;
+        deallocation_count = 0;
+        system_allocation_count = 0;
+        reused_allocation_count = 0;
     }
 
 private:
@@ -89,6 +121,10 @@ private:
     std::vector<void*> all_blocks;
     std::unordered_map<size_t, std::vector<void*>> free_blocks;
     std::unordered_map<void*, size_t> live_allocations;
+    size_t allocation_count;
+    size_t deallocation_count;
+    size_t system_allocation_count;
+    size_t reused_allocation_count;
 };
 
 // Shared memory pool used by sorting algorithms.
